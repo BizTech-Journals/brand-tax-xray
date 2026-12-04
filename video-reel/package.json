@@ -1,0 +1,21 @@
+{
+  "name": "biztech-brand-tax-reel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BizTech Journals — The Brand Tax X-Ray 24.7s Viral Reel",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts BrandTaxReel ../out/BizTech_BrandIllusion_ViralReel.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.310",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "^4.0.310"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "typescript": "^5.8.3"
+  }
+}
