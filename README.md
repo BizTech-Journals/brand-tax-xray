@@ -1,18 +1,16 @@
 # BizTech Journals — The Brand Tax X-Ray
 
 > **What are you actually paying for when you buy a flagship product?**  
-> An interactive Living ASCII unit-economics visualizer, Brand Tax calculator, and 24.7-second viral Instagram Reel engineered for **BizTech Journals** ([Instagram `@biz_tech_journals`](https://instagram.com/biz_tech_journals) · [YouTube `@Biz_Tech_Journals`](https://youtube.com/@Biz_Tech_Journals)).
+> An interactive Living ASCII unit-economics visualizer and Brand Tax calculator engineered for **BizTech Journals** ([Instagram `@biz_tech_journals`](https://instagram.com/biz_tech_journals) · [YouTube `@Biz_Tech_Journals`](https://youtube.com/@Biz_Tech_Journals)).
 
 ---
 
 ## Overview
 
-This repository houses a two-part creative-coding and growth-funnel workspace:
+This repository houses creative-coding and growth-funnel workspace:
 
 1. **Part A — Interactive Auto-DM Web App (`./web-app/`)**  
-   A mobile-first **Vite + React + TypeScript + Tailwind CSS v4** application delivered to viewers who comment `BRAND` on Instagram. Features a **4,070-cell (`74 × 55`) Living ASCII Matrix** with touch/mouse radial ripple physics across iconic brand silhouettes, a **Your Brand Tax Calculator** with a `+20%` value-based pricing simulator, and a **3-Step MBA Pricing Formula Cheat Sheet** drawer.
-2. **Part B — Viral 24.7s Instagram Reel (`./video-reel/`)**  
-   A **Remotion** (`1080 × 1920`, `30 fps`, `741` frames / `24.70s`) video production replicating a 2am coding session on a 2.5D angled MacBook Pro, transitioning from VS Code into a live `localhost:5173` Living ASCII Brand Logo with real-time cursor ripple physics, a floating 4-layer pricing breakdown card, and a starry-night `comment BRAND` + `+ follow -> following` conversion sequence—scored by a synthesized **117.5 BPM F-major** instrumental track and 3 tactile UI sound effects (no voiceover).
+   A mobile-first **Vite + React + TypeScript + Tailwind CSS v4** application delivered to viewers. Features a **4,070-cell (`74 × 55`) Living ASCII Matrix** with touch/mouse radial ripple physics across iconic brand silhouettes, a **Your Brand Tax Calculator** with a `+20%` value-based pricing simulator, and a **3-Step MBA Pricing Formula Cheat Sheet** drawer.
 
 ---
 
@@ -101,19 +99,6 @@ Retail = COGS + R&D/Ops + Ecosystem/Scarcity Moat + Pure Brand Tax
 
 ---
 
-## Viral Reel Timeline (`./video-reel/`)
-
-Canvas: **`1080 × 1920` (9:16)** · **`30 fps`** · **`741` frames (`24.70s`)** · **No spoken voiceover**
-
-| Shot | Time | Frames | Visual & Motion Mechanics |
-| :--- | :--- | :--- | :--- |
-| **Shot #1** | `0.00s – 4.30s` | `0 – 128` | Top hook: *"My brain at 2am / let's do something unnecessary.."* over angled 2.5D MacBook Pro running VS Code (`brand-tax-xray.tsx`). |
-| **Shot #2** | `4.30s – 19.70s` | `129 – 590` | Top hook: *"And somehow / it turned interesting.."* Browser opens `localhost:5173`. `4,070` ASCII tokens swirl inward (`0–66`) into the bitten-apple emblem, shimmer (`66–366`), and ripple under a macOS pointer sweep (`366–461`), revealing the floating **4-Layer X-Ray Split** card (`28% / 15% / 22% / 35%`) and bottom CTA pill (`Interactive Tool: Test Your Own Product's Brand Tax ->`). |
-| **Shot #3** | `19.70s – 22.60s` | `591 – 677` | `18`-frame cross-fade into a midnight starry-night scene with smiling moon, mountains, and taped cream card (`comment BRAND to get the link`) + typing dots snapping to `BRAND` with star sparkles. |
-| **Shot #4** | `22.60s – 24.70s` | `678 – 740` | `3`-frame Gaussian blur snap (`10px -> 0px`) flipping the card to `follow for more`, simulated cursor tap converting coral `+ follow` into emerald `following` + `@biz_tech_journals` watermark. |
-
----
-
 ## Local Development & Rendering
 
 ### Prerequisites
@@ -133,83 +118,5 @@ To type-check and build the production bundle (`./web-app/dist/`):
 npm run build
 npm run preview
 ```
-
-### 2. Preview & Render the Remotion Video Reel
-```bash
-cd video-reel
-npm install
-npm run studio
-```
-
-To render the final H.264 MP4 (`1080×1920`, `30fps`, `CRF 18`, `yuv420p`):
-```bash
-npx remotion render src/index.ts BrandTaxReel ../out/BizTech_BrandIllusion_ViralReel.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --concurrency=2
-```
-> **Tip for Windows / low-RAM machines:** Keep `--concurrency=2` to prevent headless Chrome from hitting screenshot memory limits during the 741-frame render.
-
-### 3. Re-generate the Audio Track & UI SFX (Optional)
-From the repository root:
-```bash
-node scripts/generate-audio.mjs
-```
-- If `./assets/bgm.mp3` exists, it normalizes it to `24.70s`. Otherwise, it synthesizes a lush **117.5 BPM F-major** ambient/lo-fi instrumental track (`video-reel/public/audio/bgm_118bpm.mp3`).
-- Synthesizes `video-reel/public/audio/sfx_mix.wav` with 3 precisely timed UI effects (`4.30s` logo shimmer, `21.10s` `BRAND` bubble pop, `23.55s` `+ follow` click/chime).
-
----
-
-## Deployment
-
-### Option A: GitHub Pages (Automated CI/CD — Included)
-This repo includes [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) and `base: './'` in [`web-app/vite.config.ts`](web-app/vite.config.ts):
-
-1. Push this repository to GitHub on the `main` branch:
-   ```bash
-   git add .
-   git commit -m "Deploy Brand Tax X-Ray"
-   git push -u origin main
-   ```
-2. In your GitHub repository, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-3. Your public page will automatically build and deploy to:  
-   `https://<YOUR_USERNAME>.github.io/<YOUR_REPO>/`
-
-### Option B: Vercel (One-Line Deploy)
-[`web-app/vercel.json`](web-app/vercel.json) is pre-configured for zero-config Vite SPA hosting:
-```bash
-cd web-app && npx vercel --prod
-```
-
----
-
-## Instagram Auto-DM Automation Playbook (`BRAND`)
-
-Use this setup with ManyChat / LinkDM / Instagram Automation when viewers comment **`BRAND`**:
-
-- **Public Comment Reply (rotate randomly):**
-  - `Sent the Brand Tax X-Ray + calculator straight to your DMs 👀🔥`
-  - `Just dropped the interactive X-Ray + MBA pricing tool in your inbox ⚡`
-  - `Check your DMs! Test your own product's Brand Tax inside 👇`
-- **Auto-DM Message (after Follow Gate):**
-  > Here's the **Brand Tax X-Ray** you asked for 👇  
-  >  
-  > 🔬 **Launch the Interactive Tool:** `https://<YOUR_LIVE_URL>/`  
-  > - **Tab 1 (Brand X-Ray):** Drag across Apple, Starbucks & Rolex to inspect the 4-layer COGS vs. Moat vs. Brand Tax split.  
-  > - **Tab 2 (Calculator):** Plug in your own product cost & price to see how much extra profit a `+20%` value-based price increase unlocks.  
-  >  
-  > Follow `@biz_tech_journals` on IG & subscribe to **BizTech Journals** on YouTube for more visual business breakdowns 🎥
-
----
-
-## Brand Palette
-
-| Token | Hex | Usage |
-| :--- | :--- | :--- |
-| Deep Navy | `#14233D` / `#212845` | Primary background & midnight starry sky |
-| Warm Gold | `#F5C542` | Brand Tax layer, hooks, sparkles, primary CTAs |
-| Cream | `#F4EBDD` | COGS layer, paper card, primary typography |
-| Coral Red | `#e75131` | R&D/Ops layer, `BRAND` / `follow` accent, `+ follow` pill |
-| Sky Cyan | `#67e8f9` | Ecosystem / Scarcity Moat layer |
-| Emerald Green | `#589358` | `following` conversion pill & profit-lift highlights |
-
----
 
 Built for **BizTech Journals** · Instagram [`@biz_tech_journals`](https://instagram.com/biz_tech_journals) · YouTube [`@Biz_Tech_Journals`](https://youtube.com/@Biz_Tech_Journals)
