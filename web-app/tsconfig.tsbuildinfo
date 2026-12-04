@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/asciixraycanvas.tsx","./src/components/brandtaxcalculator.tsx","./src/components/cheatsheetdrawer.tsx","./src/data/brandeconomics.ts","./src/utils/asciimatrix.ts"],"version":"5.8.3"}

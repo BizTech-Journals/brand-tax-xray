@@ -1,0 +1,19 @@
+# Dependencies & caches
+node_modules/
+video-reel/node_modules/
+web-app/node_modules/
+.remotion/
+
+# Build & render outputs
+web-app/dist/
+video-reel/build/
+out/
+*.mp4
+*.mov
+
+# Env & deploy artifacts
+.env
+.env.*
+.vercel/
+.DS_Store
+Thumbs.db
