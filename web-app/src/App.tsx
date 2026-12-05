@@ -24,24 +24,24 @@ export function App() {
   const activeInspect = hoveredLayer ?? (highlightedLayer ? study.layers[highlightedLayer] : null);
 
   return (
-    <div className="min-h-screen bg-[#14233D] text-[#F4EBDD] flex flex-col">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#14233D] text-[#F4EBDD] flex flex-col">
       {/* Subtle radial top ambiance */}
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(245,197,66,0.12),transparent_55%)]" />
 
-      <main className="relative z-10 mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-5">
+      <main className="relative z-10 mx-auto w-full min-w-0 max-w-4xl flex-1 px-3.5 py-5 sm:px-6 sm:py-8 space-y-4 sm:space-y-5">
         {/* Brand Header */}
-        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#F5C542]/30 bg-[#1b2d4d] px-3 py-1">
-              <Sparkles className="h-3.5 w-3.5 text-[#F5C542]" />
-              <span className="font-mono-code text-[11px] font-bold tracking-widest uppercase text-[#F5C542]">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4 min-w-0">
+          <div className="min-w-0">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#F5C542]/30 bg-[#1b2d4d] px-3 py-1">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#F5C542]" />
+              <span className="font-mono-code text-[10px] sm:text-[11px] font-bold tracking-widest uppercase text-[#F5C542] truncate">
                 BizTech Journals | Brand Tax X-Ray
               </span>
             </div>
-            <h1 className="mt-2.5 text-2xl sm:text-4xl font-black tracking-tight text-[#F4EBDD]">
+            <h1 className="mt-2.5 text-2xl sm:text-4xl font-black tracking-tight text-[#F4EBDD] leading-tight">
               What Are You Actually Paying For?
             </h1>
-            <p className="mt-1 text-sm text-[#F4EBDD]/75 max-w-xl">
+            <p className="mt-1 text-xs sm:text-sm text-[#F4EBDD]/75 max-w-xl">
               Explore the 4-layer unit economics hidden inside iconic logos, or calculate your own product&apos;s Brand Tax and +20% pricing upside.
             </p>
           </div>
@@ -49,48 +49,50 @@ export function App() {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5C542] px-4 py-3 text-xs sm:text-sm font-extrabold text-[#14233D] shadow-[0_8px_30px_rgba(245,197,66,0.28)] hover:bg-[#ffd15c] active:scale-[0.98] transition shrink-0"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#F5C542] px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-extrabold text-[#14233D] text-center leading-snug shadow-[0_8px_30px_rgba(245,197,66,0.28)] hover:bg-[#ffd15c] active:scale-[0.98] transition sm:shrink-0"
           >
-            <BookOpen className="h-4 w-4" />
-            View 3-Step MBA Pricing Formula &amp; Cheat Sheet
+            <BookOpen className="h-4 w-4 shrink-0" />
+            <span>View 3-Step MBA Pricing Formula &amp; Cheat Sheet</span>
           </button>
         </header>
 
         {/* Top-Level Mode Tabs: Brand X-Ray vs Your Brand Tax Calculator */}
         <nav
           aria-label="App sections"
-          className="grid grid-cols-2 gap-2 rounded-2xl border border-[#F5C542]/25 bg-[#0e192d]/90 p-1.5"
+          className="grid grid-cols-2 gap-1.5 sm:gap-2 rounded-2xl border border-[#F5C542]/25 bg-[#0e192d]/90 p-1.5"
         >
           <button
             type="button"
             onClick={() => setActiveTab('xray')}
-            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs sm:text-sm font-extrabold transition ${
+            className={`min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2.5 py-2.5 sm:px-4 sm:py-3 text-[11px] sm:text-sm font-extrabold transition ${
               activeTab === 'xray'
                 ? 'bg-[#F5C542] text-[#14233D] shadow-lg'
                 : 'text-[#F4EBDD]/75 hover:bg-white/5 hover:text-[#F4EBDD]'
             }`}
           >
-            <ScanEye className="h-4 w-4" />
-            <span>Brand X-Ray</span>
+            <ScanEye className="h-4 w-4 shrink-0" />
+            <span className="truncate">Brand X-Ray</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('calculator')}
-            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs sm:text-sm font-extrabold transition ${
+            className={`min-w-0 flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl px-2 py-2.5 sm:px-4 sm:py-3 text-[11px] sm:text-sm font-extrabold leading-tight text-center transition ${
               activeTab === 'calculator'
                 ? 'bg-[#F5C542] text-[#14233D] shadow-lg'
                 : 'text-[#F4EBDD]/75 hover:bg-white/5 hover:text-[#F4EBDD]'
             }`}
           >
-            <Calculator className="h-4 w-4" />
-            <span>Your Brand Tax Calculator</span>
+            <Calculator className="h-4 w-4 shrink-0" />
+            <span>
+              <span className="hidden sm:inline">Your </span>Brand Tax Calculator
+            </span>
           </button>
         </nav>
 
         {activeTab === 'xray' ? (
           <>
             {/* Brand Tabs */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 rounded-2xl border border-white/10 bg-[#0e192d]/80 p-1.5">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-3 rounded-2xl border border-white/10 bg-[#0e192d]/80 p-1.5">
               {BRAND_ORDER.map((id) => {
                 const b = BRAND_CASE_STUDIES[id];
                 const isActive = id === selectedBrand;
@@ -103,23 +105,23 @@ export function App() {
                       setHighlightedLayer(null);
                       setHoveredLayer(null);
                     }}
-                    className={`rounded-xl px-3 py-2.5 text-left transition ${
+                    className={`min-w-0 rounded-xl px-2 sm:px-3 py-2 sm:py-2.5 text-left transition ${
                       isActive
                         ? 'bg-[#1f3459] border border-[#F5C542]/50 shadow-lg'
                         : 'border border-transparent hover:bg-white/5'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs sm:text-sm font-extrabold text-[#F4EBDD] truncate">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-1 min-w-0">
+                      <span className="text-[11px] sm:text-sm font-extrabold text-[#F4EBDD]">
                         {b.brand}
                       </span>
-                      <span className="font-mono-code text-[11px] font-bold text-[#F5C542]">
+                      <span className="font-mono-code text-[10px] sm:text-[11px] font-bold text-[#F5C542] shrink-0">
                         {b.retailPrice}
                       </span>
                     </div>
-                    <div className="mt-0.5 flex items-center justify-between text-[10px] sm:text-xs text-[#F4EBDD]/65">
+                    <div className="mt-0.5 flex items-center justify-between text-[10px] sm:text-xs text-[#F4EBDD]/65 min-w-0">
                       <span className="truncate">{b.product}</span>
-                      <span className="hidden sm:inline font-mono-code text-[#F5C542]/90">
+                      <span className="hidden sm:inline font-mono-code text-[#F5C542]/90 shrink-0">
                         {b.layers.brandTax.percent}% Brand Tax
                       </span>
                     </div>

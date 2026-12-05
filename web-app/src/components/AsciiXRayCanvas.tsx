@@ -25,7 +25,40 @@ interface RipplePulse {
   bornAt: number;
 }
 
+interface GridLayout {
+  width: number;
+  height: number;
+  originX: number;
+  originY: number;
+  drawW: number;
+  drawH: number;
+}
+
 const CYCLE_POOL = ['$', '%', '₹', '+', '#', '@', '18%', '62%', '26%'];
+const MATRIX_ASPECT = 1.32;
+
+function computeGridLayout(width: number, height: number): GridLayout {
+  const padX = Math.max(8, width * (width < 520 ? 0.03 : 0.05));
+  const padY = Math.max(6, height * (width < 520 ? 0.035 : 0.05));
+  const availW = Math.max(1, width - padX * 2);
+  const availH = Math.max(1, height - padY * 2);
+
+  let drawW = availW;
+  let drawH = drawW / MATRIX_ASPECT;
+  if (drawH > availH) {
+    drawH = availH;
+    drawW = drawH * MATRIX_ASPECT;
+  }
+
+  return {
+    width,
+    height,
+    originX: (width - drawW) * 0.5,
+    originY: (height - drawH) * 0.5,
+    drawW,
+    drawH,
+  };
+}
 
 export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
   brandId,
@@ -43,11 +76,20 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
     y: 0.5,
     active: false,
   });
+  const layoutRef = useRef<GridLayout>({
+    width: 340,
+    height: 260,
+    originX: 10,
+    originY: 10,
+    drawW: 320,
+    drawH: 240,
+  });
   const ripplesRef = useRef<RipplePulse[]>([]);
   const lastHoverLayerRef = useRef<EconomicsLayerId | null>(null);
   const [floatingCard, setFloatingCard] = useState<{
     x: number;
     y: number;
+    flipBelow: boolean;
     layer: EconomicsLayer;
   } | null>(null);
 
@@ -70,9 +112,12 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
     const resize = () => {
       const rect = container.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(320, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(320, Math.floor(rect.height * dpr));
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      layoutRef.current = computeGridLayout(w, h);
     };
 
     resize();
@@ -83,16 +128,23 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
       const rect = container.getBoundingClientRect();
       const width = rect.width;
       const height = rect.height;
+      if (width < 2 || height < 2) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+
+      const layout = computeGridLayout(width, height);
+      layoutRef.current = layout;
 
       ctx.clearRect(0, 0, width, height);
 
       // Clean radial midnight backdrop glow behind logo
       const bgGrad = ctx.createRadialGradient(
         width * 0.5,
-        height * 0.48,
-        12,
+        height * 0.5,
+        10,
         width * 0.5,
-        height * 0.48,
+        height * 0.5,
         Math.max(width, height) * 0.52
       );
       bgGrad.addColorStop(0, 'rgba(245, 197, 66, 0.11)');
@@ -104,13 +156,10 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
       // Prune expired touch/click ripples
       ripplesRef.current = ripplesRef.current.filter((rp) => now - rp.bornAt < 1400);
 
-      const padX = width * 0.06;
-      const padY = height * 0.06;
-      const drawW = width - padX * 2;
-      const drawH = height - padY * 2;
+      const { originX, originY, drawW, drawH } = layout;
       const cellW = drawW / GRID_COLS;
       const cellH = drawH / GRID_ROWS;
-      const baseFontSize = Math.max(7, Math.min(cellW * 1.16, cellH * 0.94));
+      const baseFontSize = Math.max(3.8, Math.min(cellW * 1.15, cellH * 0.92));
 
       // Ambient idle auto-wave when pointer isn't active
       const autoX = 0.5 + Math.cos(now * 0.0008) * 0.24;
@@ -128,8 +177,8 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
         const cell = matrix[i];
         const isSilhouette = cell.baseOpacity > 0.25;
 
-        let x = padX + (cell.col + 0.5) * cellW;
-        let y = padY + (cell.row + 0.5) * cellH;
+        let x = originX + (cell.col + 0.5) * cellW;
+        let y = originY + (cell.row + 0.5) * cellH;
 
         const dx = x - ptrPxX;
         const dy = y - ptrPxY;
@@ -143,11 +192,11 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
         if (dist < rippleRadius) {
           const proximity = 1 - dist / rippleRadius;
           const wave = Math.sin(dist * 0.085 - now * 0.011);
-          const push = proximity * proximity * (pointerRef.current.active ? 16 : 5) * (0.5 + 0.5 * wave);
+          const push = proximity * proximity * (pointerRef.current.active ? 14 : 4) * (0.5 + 0.5 * wave);
           const angle = Math.atan2(dy, dx);
           x += Math.cos(angle) * push;
           y += Math.sin(angle) * push;
-          scaleBoost += proximity * (pointerRef.current.active ? 0.58 : 0.22);
+          scaleBoost += proximity * (pointerRef.current.active ? 0.52 : 0.2);
           glowBoost = proximity;
         }
 
@@ -162,9 +211,9 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
           const band = Math.exp(-Math.pow((rDist - ringR) / 28, 2)) * (1 - age / 1.4);
           if (band > 0.02) {
             const ang = Math.atan2(y - ry, x - rx);
-            x += Math.cos(ang) * band * 14;
-            y += Math.sin(ang) * band * 14;
-            scaleBoost += band * 0.45;
+            x += Math.cos(ang) * band * 12;
+            y += Math.sin(ang) * band * 12;
+            scaleBoost += band * 0.42;
             glowBoost = Math.max(glowBoost, band);
           }
         }
@@ -217,8 +266,10 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
     const container = containerRef.current;
     if (!container) return;
     const rect = container.getBoundingClientRect();
-    const rx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const ry = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    const localX = clientX - rect.left;
+    const localY = clientY - rect.top;
+    const rx = Math.max(0, Math.min(1, localX / rect.width));
+    const ry = Math.max(0, Math.min(1, localY / rect.height));
 
     pointerRef.current = { x: rx, y: ry, active: true };
 
@@ -226,10 +277,9 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
       ripplesRef.current.push({ x: rx, y: ry, bornAt: performance.now() });
     }
 
-    // Find closest silhouette cell to reveal floating unit-economics card
-    const padRatio = 0.06;
-    const gridCol = Math.round(((rx - padRatio) / (1 - padRatio * 2)) * GRID_COLS - 0.5);
-    const gridRow = Math.round(((ry - padRatio) / (1 - padRatio * 2)) * GRID_ROWS - 0.5);
+    const { originX, originY, drawW, drawH } = layoutRef.current;
+    const gridCol = Math.round(((localX - originX) / drawW) * GRID_COLS - 0.5);
+    const gridRow = Math.round(((localY - originY) / drawH) * GRID_ROWS - 0.5);
 
     let matchedCell: AsciiCell | null = null;
     for (let dr = -2; dr <= 2 && !matchedCell; dr++) {
@@ -251,9 +301,11 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
         lastHoverLayerRef.current = layer.id;
         onActiveLayerHover(layer);
       }
+      const clampedY = Math.max(12, Math.min(86, ry * 100));
       setFloatingCard({
-        x: Math.max(18, Math.min(82, rx * 100)),
-        y: Math.max(16, Math.min(78, ry * 100)),
+        x: Math.max(28, Math.min(72, rx * 100)),
+        y: clampedY,
+        flipBelow: clampedY < 42,
         layer,
       });
     }
@@ -267,70 +319,76 @@ export const AsciiXRayCanvas: React.FC<AsciiXRayCanvasProps> = ({
   };
 
   return (
-    <div
-      ref={containerRef}
-      className="relative w-full aspect-[4/3.6] sm:aspect-[16/11] rounded-2xl border border-[#F5C542]/25 bg-[#0e192d]/90 shadow-[0_24px_80px_rgba(0,0,0,0.55)] overflow-hidden touch-none select-none cursor-crosshair"
-      onPointerDown={(e) => {
-        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-        updatePointerFromClient(e.clientX, e.clientY, true);
-      }}
-      onPointerMove={(e) => updatePointerFromClient(e.clientX, e.clientY, false)}
-      onPointerLeave={clearPointer}
-      onPointerUp={clearPointer}
-      onPointerCancel={clearPointer}
-    >
-      {/* Top terminal bar */}
-      <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
-        <div className="flex items-center gap-2 rounded-full bg-[#14233D]/85 border border-white/10 px-3 py-1 backdrop-blur-md">
-          <span className="h-2 w-2 rounded-full bg-[#589358] animate-pulse" />
-          <span className="font-mono-code text-[11px] tracking-wide text-[#F4EBDD]/90">
+    <div className="w-full max-w-full rounded-2xl border border-[#F5C542]/25 bg-[#0e192d]/90 shadow-[0_24px_80px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col">
+      {/* Top terminal bar (non-overlapping in-flow header so full matrix stays untruncated on mobile) */}
+      <div className="px-2.5 sm:px-3 pt-2.5 sm:pt-3 pb-1 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
+        <div className="flex items-center gap-1.5 sm:gap-2 rounded-full bg-[#14233D]/90 border border-white/10 px-2 sm:px-3 py-1 backdrop-blur-md">
+          <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-[#589358] animate-pulse shrink-0" />
+          <span className="font-mono-code text-[9.5px] sm:text-[11px] tracking-wide text-[#F4EBDD]/90 whitespace-nowrap">
             LIVE MATRIX · {TOTAL_CELLS.toLocaleString()} CELLS
           </span>
         </div>
-        <div className="hidden sm:flex items-center gap-1.5 rounded-full bg-[#14233D]/85 border border-[#F5C542]/25 px-3 py-1 backdrop-blur-md">
-          <span className="font-mono-code text-[11px] text-[#F5C542]">
-            DRAG / HOVER TO X-RAY
+        <div className="flex items-center gap-1.5 rounded-full bg-[#14233D]/90 border border-[#F5C542]/25 px-2 sm:px-3 py-1 backdrop-blur-md">
+          <span className="font-mono-code text-[9.5px] sm:text-[11px] text-[#F5C542] whitespace-nowrap">
+            <span className="sm:hidden">TAP / DRAG X-RAY</span>
+            <span className="hidden sm:inline">DRAG / HOVER TO X-RAY</span>
           </span>
         </div>
       </div>
 
-      <canvas ref={canvasRef} className="w-full h-full block" />
+      {/* Aspect-locked Live Matrix Stage */}
+      <div
+        ref={containerRef}
+        className="relative w-full aspect-[4/3.1] sm:aspect-[16/10.5] overflow-hidden touch-none select-none cursor-crosshair"
+        onPointerDown={(e) => {
+          (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+          updatePointerFromClient(e.clientX, e.clientY, true);
+        }}
+        onPointerMove={(e) => updatePointerFromClient(e.clientX, e.clientY, false)}
+        onPointerLeave={clearPointer}
+        onPointerUp={clearPointer}
+        onPointerCancel={clearPointer}
+      >
+        <canvas ref={canvasRef} className="w-full h-full block" />
 
-      {/* Floating Unit-Economics X-Ray Card */}
-      {floatingCard && (
-        <div
-          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-[125%] w-56 rounded-xl border bg-[#14233D]/95 p-3 shadow-2xl backdrop-blur-md transition-transform duration-75"
-          style={{
-            left: `${floatingCard.x}%`,
-            top: `${floatingCard.y}%`,
-            borderColor: floatingCard.layer.color,
-          }}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className="font-mono-code text-[10px] font-bold uppercase tracking-wider"
-              style={{ color: floatingCard.layer.color }}
-            >
-              {floatingCard.layer.shortLabel}
-            </span>
-            <span className="font-mono-code text-xs font-bold text-[#F4EBDD]">
-              {floatingCard.layer.percent}% · {floatingCard.layer.amount}
-            </span>
+        {/* Floating Unit-Economics X-Ray Card */}
+        {floatingCard && (
+          <div
+            className={`pointer-events-none absolute z-20 -translate-x-1/2 w-48 sm:w-56 rounded-xl border bg-[#14233D]/95 p-2.5 sm:p-3 shadow-2xl backdrop-blur-md transition-transform duration-75 ${
+              floatingCard.flipBelow ? 'translate-y-[18%]' : '-translate-y-[118%]'
+            }`}
+            style={{
+              left: `${floatingCard.x}%`,
+              top: `${floatingCard.y}%`,
+              borderColor: floatingCard.layer.color,
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className="font-mono-code text-[10px] font-bold uppercase tracking-wider"
+                style={{ color: floatingCard.layer.color }}
+              >
+                {floatingCard.layer.shortLabel}
+              </span>
+              <span className="font-mono-code text-[11px] sm:text-xs font-bold text-[#F4EBDD]">
+                {floatingCard.layer.percent}% · {floatingCard.layer.amount}
+              </span>
+            </div>
+            <p className="mt-1 text-[10px] sm:text-[11px] leading-snug text-[#F4EBDD]/85">
+              {floatingCard.layer.description}
+            </p>
           </div>
-          <p className="mt-1 text-[11px] leading-snug text-[#F4EBDD]/85">
-            {floatingCard.layer.description}
-          </p>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Bottom HUD telemetry */}
-      <div className="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="rounded-lg bg-[#14233D]/90 border border-[#F5C542]/20 px-3 py-1.5 backdrop-blur-md">
-          <span className="font-mono-code text-[10px] sm:text-xs font-semibold tracking-wider text-[#F5C542] animate-hud-pulse">
+      {/* Bottom HUD telemetry (cleanly wraps on small screens without covering logo or forcing horizontal scroll) */}
+      <div className="px-3 pb-3 pt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/5 bg-[#0b1426]/60 pointer-events-none">
+        <div className="max-w-full rounded-lg bg-[#14233D]/90 border border-[#F5C542]/20 px-2.5 sm:px-3 py-1.5">
+          <span className="block font-mono-code text-[10px] sm:text-xs font-semibold tracking-wide text-[#F5C542] animate-hud-pulse whitespace-normal break-words">
             {study.formulaNote}
           </span>
         </div>
-        <span className="font-mono-code text-[10px] text-[#F4EBDD]/60 bg-[#14233D]/75 px-2.5 py-1 rounded-md">
+        <span className="font-mono-code text-[10px] text-[#F4EBDD]/65 bg-[#14233D]/75 px-2.5 py-1 rounded-md shrink-0">
           {study.brand.toUpperCase()} // {study.product.toUpperCase()}
         </span>
       </div>
